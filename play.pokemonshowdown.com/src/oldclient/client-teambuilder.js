@@ -1350,7 +1350,7 @@
 						buf += '<span class="detailcell"><label>Nightmare</label>' + (set.nightmare ? 'Yes' : 'No') + '</span>';
 					}
 				}
-				if (!isLetsGo && this.curTeam.gen < 9) {
+				if (!isLetsGo && this.curTeam.gen < 9 || this.curTeam.format.includes('buildmons')) {
 					if (this.curTeam.gen === 8 && !isNatDex) {
 						if (isBDSP && species.baseSpecies === "Unown") {
 							buf += '<span class="detailcell"><label>HP Type</label>' + (set.hpType || 'Dark') + '</span>';
@@ -1369,7 +1369,7 @@
 					}
 				}
 				if (this.curTeam.format.includes('buildmons')) {
-					buf += '<span class="detailcell"><label>Base Power Points</label>' + species.weightkg + '</span>';
+					buf += '<span class="detailcell"><label>Base PP</label>' + species.weightkg + '</span>';
 				} else if (this.curTeam.gen === 9 && !isChampions && !isPlasticPyrite) {
 					buf += '<span class="detailcell"><label>Tera Type</label>' + (set.teraType || species.requiredTeraType || species.types[0]) + '</span>';
 				}
@@ -3177,7 +3177,7 @@
 				buf += '</select></div></div>';
 			}
 
-			if (!isLetsGo && (this.curTeam.gen === 7 || isNatDex || (isBDSP && species.baseSpecies === 'Unown'))) {
+			if (!isLetsGo && (this.curTeam.gen === 7 || isNatDex || (isBDSP && species.baseSpecies === 'Unown')) || this.curTeam.format.includes('buildmons')) {
 				buf += '<div class="formrow"><label class="formlabel" title="Hidden Power Type">Hidden Power:</label><div><select name="hptype" class="button">';
 				buf += '<option value=""' + (!set.hpType ? ' selected="selected"' : '') + '>(automatic type)</option>'; // unset
 				var types = Dex.types.all();
@@ -3190,7 +3190,7 @@
 			}
 
 			if (this.curTeam.format.includes('buildmons')) {
-				buf += '<div class="formrow"><label class="formlabel">Base Power Points:</label><div>' + species.weightkg + '</div></div>';
+				buf += '<div class="formrow"><label class="formlabel">Base PP:</label><div>' + species.weightkg + '</div></div>';
 			} else if (this.curTeam.gen === 9 && !isChampions && !isPlasticPyrite) {
 				buf += '<div class="formrow"><label class="formlabel" title="Tera Type">Tera Type:</label><div>';
 				buf += '<select name="teratype" class="button">';
@@ -3324,7 +3324,7 @@
 						buf += '<span class="detailcell"><label>Nightmare</label>' + (set.nightmare ? 'Yes' : 'No') + '</span>';
 					}
 				}
-				if (!isLetsGo && (this.curTeam.gen < 8 || isNatDex)) buf += '<span class="detailcell"><label>HP Type</label>' + (set.hpType || 'Dark') + '</span>';
+				if (!isLetsGo && (this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('buildmons'))) buf += '<span class="detailcell"><label>HP Type</label>' + (set.hpType || 'Dark') + '</span>';
 				if (this.curTeam.gen === 8 && !isBDSP) {
 					if (!species.cannotDynamax) {
 						buf += '<span class="detailcell"><label>Dmax Level</label>' + (typeof set.dynamaxLevel === 'number' ? set.dynamaxLevel : 10) + '</span>';
@@ -3334,7 +3334,7 @@
 					}
 				}
 				if (this.curTeam.format.includes('buildmons')) {
-					buf += '<span class="detailcell"><label>Base Power Points</label>' + species.weightkg + '</span>';
+					buf += '<span class="detailcell"><label>Base PP</label>' + species.weightkg + '</span>';
 				} else if (this.curTeam.gen === 9 && !isChampions & !isPlasticPyrite) {
 					buf += '<span class="detailcell"><label>Tera Type</label>' + (set.teraType || species.requiredTeraType || species.types[0]) + '</span>';
 				}
@@ -3447,7 +3447,7 @@
 								(!rowIndex || previousAbility && reachable[toID(previousAbility)]) && !reachable[currentID]) {
 								var rating = dex.abilities.get(currentID).rating;
 								var cost = Math.max(0, rating === undefined ? 1 : rating);
-								if (spentPoints + cost > 12 + 1e-9) continue;
+								if (spentPoints + cost > 12) continue;
 								reachable[currentID] = true;
 								spentPoints += cost;
 								changed = true;

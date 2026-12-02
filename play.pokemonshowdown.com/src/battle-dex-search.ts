@@ -1614,7 +1614,20 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 					if (locked) classes.push('locked');
 
 					const costLabel = cost === 1 ? '1 point' : `${cost} points`;
-					rowHTML += `<button type="button" class="${classes.join(' ')}" data-buildmons-ability="${ability}" data-buildmons-perk="${treeKey}" aria-pressed="${selected ? 'true' : 'false'}" aria-disabled="${locked ? 'true' : 'false'}" title="Cost: ${costLabel}">${abilityData.name} <small>${costLabel}</small></button>`;
+					rowHTML += `<button type="button"
+						class="${classes.join(' ')}"
+						data-buildmons-ability="${ability}"
+						data-buildmons-perk="${treeKey}"
+						aria-pressed="${selected ? 'true' : 'false'}"
+						aria-disabled="${locked ? 'true' : 'false'}">
+
+						<span class="buildmons-skill-info">
+							<span class="buildmons-skill-name">${abilityData.name}</span>
+							<small class="buildmons-skill-cost">${costLabel}</small>
+						</span>
+
+						<img class="buildmons-skill-icon" src="https://raw.githubusercontent.com/BeeruhBeement/pokemon-showdown-sprites/refs/heads/main/effects/skill-icons/${ability}.png" alt="">
+					</button>`;
 				}
 
 				rowHTML += `</div>`;

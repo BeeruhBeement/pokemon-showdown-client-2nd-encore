@@ -3285,6 +3285,7 @@ p.or:after {
 	color: #fff;
 	font-weight: bold;
 	text-align: center;
+	border-radius: 4px;
 }
 
 .buildmons-tree-red {
@@ -3303,22 +3304,27 @@ p.or:after {
 }
 
 .buildmons-skill-button {
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
-	min-height: 48px;
-	margin: 3px 0;
-	padding: 4px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	background: #202020;
-	color: #ddd;
-	text-align: center;
-	white-space: normal;
-	overflow-wrap: anywhere;
-	line-height: 1.2;
+    width: 100%;
+    min-height: 40px;
+    height: auto;
+    padding: 5px 8px;
+    font-size: 9pt;
+    font-family: Verdana, Helvetica, Arial, sans-serif;
+    cursor: pointer;
+
+    border: 1px solid;
+    border-radius: 4px;
+    box-sizing: border-box;
+    margin: 3px 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    text-align: left;
+    background: #202020;
+    color: #ddd;
 }
 
 .buildmons-skill-button.buildmons-tree-red,
@@ -3328,14 +3334,17 @@ p.or:after {
 }
 
 .buildmons-skill-button.buildmons-tree-red {
+	border-color: #e74c3c;
 	background-color: rgba(231, 76, 60, 0.22);
 }
 
 .buildmons-skill-button.buildmons-tree-green {
+	border-color: #2ecc71;
 	background-color: rgba(46, 204, 113, 0.22);
 }
 
 .buildmons-skill-button.buildmons-tree-blue {
+	border-color: #3498db;
 	background-color: rgba(52, 152, 219, 0.22);
 }
 
@@ -3384,4 +3393,31 @@ p.or:after {
 .utilichart .result.buildmons-skill-row-result {
 	height: auto;
 	contain: none;
+}
+
+.buildmons-skill-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.buildmons-skill-name {
+    display: block;
+}
+
+.buildmons-skill-cost {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.buildmons-skill-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex-shrink: 0;
+	filter: pixelated;
 }
