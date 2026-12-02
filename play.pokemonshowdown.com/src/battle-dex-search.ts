@@ -984,6 +984,17 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		case 'champions': return 'champions';
 		case 'championsdoubles': return 'championsdoubles';
 		case 'natdexchampions': return 'natdexchampions';
+
+		case 'hellskitchen' : return `gen9hellskitchen` ;
+		case 'plasticpyrite' : return `gen9plasticpyrite` ;
+		case 'puffypink' : return `gen3puffypink` ;
+		case 'altermons' : return `gen9altermons` ;
+		case 'ironfist' : return `gen9ironfist` ;
+		case 'typeshift' : return `gen9typeshift` ;
+		case 'ptest' : return `gen9ptest` ;
+		case 'wordmons' : return `gen9wordmons` ;
+		case 'buildmons' : return `gen9buildmons` ;
+		
 		default: return `gen${gen}`;
 		}
 	}
