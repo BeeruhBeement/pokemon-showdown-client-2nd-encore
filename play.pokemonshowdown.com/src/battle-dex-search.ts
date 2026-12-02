@@ -674,7 +674,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 
 	protected formatType: 'doubles' | 'bdsp' | 'bdspdoubles' | 'rs' | 'frlg' | 'bw1' | 'letsgo' | 'metronome' | 'natdex' |
 		'nfe' | 'ssdlc1' | 'ssdlc1doubles' | 'predlc' | 'predlcdoubles' | 'svdlc1' | 'svdlc1doubles' | 'stadium' | 'lc' |
-		'champions' | 'natdexchampions' |
+		'champions' | 'championsdoubles' | 'natdexchampions' |
 		'hellskitchen' | 'plasticpyrite' | 'puffypink' | 'altermons' | 'ironfist' | 'typeshift' | 'ptest' | 'wordmons' | 'buildmons' |
 		null = null;
 	isDoubles = false;
@@ -744,14 +744,13 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType = 'champions';
 			this.dex = Dex.mod('champions' as ID);
 			format = format.slice(9) as ID;
-			if (format.startsWith('natdex') || format.startsWith('nationaldex')) this.formatType = 'natdexchampions';
-			if (format.startsWith('natdex')) format = format.slice(6) as ID;
-			if (format.startsWith('nationaldex')) format = format.slice(11) as ID;
-			if (format.startsWith('vgc')) this.isDoubles = true;
+			if (format.includes('doubles') || format.startsWith('vgc')) {
+				this.formatType = 'championsdoubles';
+				this.isDoubles = true;
+			}
 			// we don't have Champions tables for VGC/BSS yet, so we're using Ubers for now
 			// also makes it so we don't override formatType later
 			if (format.startsWith('vgc') || format.startsWith('bss')) format = 'ubers' as ID;
-			if (format.endsWith('draft')) format = 'ag' as ID;
 		}
 		if (format.startsWith('vgc')) {
 			this.formatType = 'doubles';
@@ -795,7 +794,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (format.includes('nationaldex') || format.startsWith('nd') || format.includes('natdex')) {
 			format = (format.startsWith('nd') ? format.slice(2) :
 				format.includes('natdex') ? format.slice(6) : format.slice(11)) as ID;
-			this.formatType = 'natdex';
+			this.formatType = this.formatType?.includes('champions') ? 'natdexchampions' : 'natdex';
 			if (!format) format = 'ou' as ID;
 			this.isDoubles = format.includes('doubles');
 		}
@@ -816,7 +815,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType = 'lc';
 		}
 		if (format.endsWith('draft')) {
-			format = format.slice(0, -5) as ID;
+			format = (this.formatType?.includes('champions') ? 'ag' : format.slice(0, -5)) as ID;
 			if (!format) format = 'anythinggoes' as ID;
 		}
 		
@@ -955,26 +954,41 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		}
 		return results;
 	}
+	protected getLearnsetTable() {
+		// Doubles tables share learnsets with their singles counterparts
+		const key = this.getTableKey().replace(/doubles$/, '');
+		// Only some tables have their own learnsets
+		return BattleTeambuilderTable[key]?.learnsets ? BattleTeambuilderTable[key] : BattleTeambuilderTable;
+	}
+	protected getTableKey() {
+		const gen = this.dex.gen;
+		switch (this.formatType) {
+		case 'doubles': return `gen${gen}doubles`;
+		case 'letsgo': return 'gen7letsgo';
+		case 'bdsp': return 'gen8bdsp';
+		case 'bdspdoubles': return 'gen8bdspdoubles';
+		case 'bw1': return 'gen5bw1';
+		case 'rs': return 'gen3rs';
+		case 'frlg': return 'gen3frlg';
+		case 'nfe': return `gen${gen}nfe`;
+		case 'lc': return `gen${gen}lc`;
+		case 'ssdlc1': return 'gen8dlc1';
+		case 'ssdlc1doubles': return 'gen8dlc1doubles';
+		case 'predlc': return 'gen9predlc';
+		case 'predlcdoubles': return 'gen9predlcdoubles';
+		case 'svdlc1': return 'gen9dlc1';
+		case 'svdlc1doubles': return 'gen9dlc1doubles';
+		case 'natdex': return `gen${gen}natdex`;
+		case 'metronome': return `gen${gen}metronome`;
+		case 'stadium': return `gen${gen}stadium${gen > 1 ? gen : ''}`;
+		case 'champions': return 'champions';
+		case 'championsdoubles': return 'championsdoubles';
+		case 'natdexchampions': return 'natdexchampions';
+		default: return `gen${gen}`;
+		}
+	}
 	protected firstLearnsetid(speciesid: ID) {
-		let table = BattleTeambuilderTable;
-		if (this.formatType?.startsWith('bdsp')) table = table['gen8bdsp'];
-		if (this.formatType === 'letsgo') table = table['gen7letsgo'];
-		if (this.formatType === 'bw1') table = table['gen5bw1'];
-		if (this.formatType === 'rs') table = table['gen3rs'];
-		if (this.formatType === 'frlg') table = table['gen3frlg'];
-		if (this.formatType === 'champions') table = table['champions'];
-		if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
-		
-		if (this.formatType === 'hellskitchen') table = table['gen9hellskitchen'];
-		if (this.formatType === 'plasticpyrite') table = table['gen9plasticpyrite'];
-		if (this.formatType === 'puffypink') table = table['gen3puffypink'];
-		if (this.formatType === 'altermons') table = table['gen9altermons'];
-		if (this.formatType === 'ironfist') table = table['gen9ironfist'];
-		if (this.formatType === 'typeshift') table = table['gen9typeshift'];
-		if (this.formatType === 'ptest') table = table['gen9ptest'];
-		if (this.formatType === 'wordmons') table = table['gen9wordmons'];
-		if (this.formatType === 'buildmons') table = table['gen9buildmons'];
-
+		const table = this.getLearnsetTable();
 		if (speciesid in table.learnsets) return speciesid;
 		const species = this.dex.species.get(speciesid);
 		if (!species.exists) return '' as ID;
@@ -1039,26 +1053,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			}
 		}
 		let learnsetid = this.firstLearnsetid(speciesid);
+		const table = this.getLearnsetTable();
 		while (learnsetid) {
-			let table = BattleTeambuilderTable;
-			if (this.formatType?.startsWith('bdsp')) table = table['gen8bdsp'];
-			if (this.formatType === 'letsgo') table = table['gen7letsgo'];
-			if (this.formatType === 'bw1') table = table['gen5bw1'];
-			if (this.formatType === 'rs') table = table['gen3rs'];
-			if (this.formatType === 'frlg') table = table['gen3frlg'];
-			if (this.formatType === 'champions') table = table['champions'];
-			if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
-			
-			if (this.formatType === 'hellskitchen') table = table['gen9hellskitchen'];
-			if (this.formatType === 'plasticpyrite') table = table['gen9plasticpyrite'];
-			if (this.formatType === 'puffypink') table = table['gen3puffypink'];
-			if (this.formatType === 'altermons') table = table['gen9altermons'];
-			if (this.formatType === 'ironfist') table = table['gen9ironfist'];
-			if (this.formatType === 'typeshift') table = table['gen9typeshift'];
-			if (this.formatType === 'ptest') table = table['gen9ptest'];
-			if (this.formatType === 'wordmons') table = table['gen9wordmons'];
-			if (this.formatType === 'buildmons') table = table['gen9buildmons'];
-
 			let learnset = table.learnsets[learnsetid];
 			const eggMovesOnly = this.eggMovesOnly(learnsetid, speciesid);
 			if (learnset && (moveid in learnset) && (!this.format.startsWith('tradebacks') ? learnset[moveid].includes(genChar) :
@@ -1076,38 +1072,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			return pokemon.num >= 0 ? String(pokemon.num) : pokemon.tier;
 		}
 		let table = window.BattleTeambuilderTable;
-		const gen = this.dex.gen;
-		const tableKey = this.formatType === 'doubles' ? `gen${gen}doubles` :
-			this.formatType === 'letsgo' ? 'gen7letsgo' :
-			this.formatType === 'bdsp' ? 'gen8bdsp' :
-			this.formatType === 'bdspdoubles' ? 'gen8bdspdoubles' :
-			this.formatType === 'bw1' ? 'gen5bw1' :
-			this.formatType === 'rs' ? 'gen3rs' :
-			this.formatType === 'frlg' ? 'gen3frlg' :
-			this.formatType === 'nfe' ? `gen${gen}nfe` :
-			this.formatType === 'lc' ? `gen${gen}lc` :
-			this.formatType === 'ssdlc1' ? 'gen8dlc1' :
-			this.formatType === 'ssdlc1doubles' ? 'gen8dlc1doubles' :
-			this.formatType === 'predlc' ? 'gen9predlc' :
-			this.formatType === 'predlcdoubles' ? 'gen9predlcdoubles' :
-			this.formatType === 'svdlc1' ? 'gen9dlc1' :
-			this.formatType === 'svdlc1doubles' ? 'gen9dlc1doubles' :
-			this.formatType === 'natdex' ? `gen${gen}natdex` :
-			this.formatType === 'stadium' ? `gen${gen}stadium${gen > 1 ? gen : ''}` :
-			this.formatType === 'champions' ? `champions` :
-			this.formatType === 'natdexchampions' ? `natdexchampions` :
-
-			this.formatType === 'hellskitchen' ? `gen9hellskitchen` :
-			this.formatType === 'plasticpyrite' ? `gen9plasticpyrite` :
-			this.formatType === 'puffypink' ? `gen3puffypink` :
-			this.formatType === 'altermons' ? `gen9altermons` :
-			this.formatType === 'ironfist' ? `gen9ironfist` :
-			this.formatType === 'typeshift' ? `gen9typeshift` :
-			this.formatType === 'ptest' ? `gen9ptest` :
-			this.formatType === 'wordmons' ? `gen9wordmons` :
-			this.formatType === 'buildmons' ? `gen9buildmons` :
-
-			`gen${gen}`;
+		const tableKey = this.getTableKey();
 		if (table?.[tableKey]) {
 			table = table[tableKey];
 		}
@@ -1221,28 +1186,6 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 		let table = BattleTeambuilderTable;
 		if ((format.endsWith('cap') || format.endsWith('caplc')) && dex.gen < 9) {
 			table = table[`gen${dex.gen}`];
-		} else if (this.formatType === 'champions') {
-			table = table[`champions`];
-		} else if (this.formatType === 'natdexchampions') {
-			table = table[`natdexchampions`];
-		} else if (this.formatType === 'hellskitchen') {
-			table = table[`gen9hellskitchen`];
-		} else if (this.formatType === 'plasticpyrite') {
-			table = table[`gen9plasticpyrite`];
-		} else if (this.formatType === 'puffypink') {
-			table = table[`gen3puffypink`];
-		} else if (this.formatType === 'altermons') {
-			table = table[`gen9altermons`];
-		} else if (this.formatType === 'ironfist') {
-			table = table[`gen9ironfist`];
-		} else if (this.formatType === 'typeshift') {
-			table = table[`gen9typeshift`];
-		} else if (this.formatType === 'ptest') {
-			table = table[`gen9ptest`];
-		} else if (this.formatType === 'wordmons') {
-			table = table[`gen9wordmons`];
-		} else if (this.formatType === 'buildmons') {
-			table = table[`gen9buildmons`];
 		} else if (isVGCOrBS) {
 			table = table[`gen${dex.gen}vgc`];
 		} else if (dex.gen === 9 && isHackmons && !this.formatType) {
@@ -1251,7 +1194,8 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			table[`gen${dex.gen}doubles`] && dex.gen > 4 &&
 			this.formatType !== 'letsgo' && this.formatType !== 'bdspdoubles' &&
 			this.formatType !== 'ssdlc1doubles' && this.formatType !== 'predlcdoubles' &&
-			this.formatType !== 'svdlc1doubles' && !this.formatType?.includes('natdex') &&
+			this.formatType !== 'svdlc1doubles' && !this.formatType?.includes('champions') &&
+			!this.formatType?.includes('natdex') &&
 			(
 				format.includes('doubles') || format.includes('triples') ||
 				format === 'freeforall' || format.startsWith('ffa') ||
@@ -1262,48 +1206,8 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			isDoublesOrBS = true;
 		} else if (dex.gen < 9 && !this.formatType) {
 			table = table[`gen${dex.gen}`];
-		} else if (this.formatType?.startsWith('bdsp')) {
-			table = table['gen8' + this.formatType];
-		} else if (this.formatType === 'letsgo') {
-			table = table['gen7letsgo'];
-		} else if (this.formatType === 'bw1') {
-			table = table['gen5bw1'];
-		} else if (this.formatType === 'rs') {
-			table = table['gen3rs'];
-		} else if (this.formatType === 'frlg') {
-			table = table['gen3frlg'];
-		} else if (this.formatType === 'natdex') {
-			table = table[`gen${dex.gen}natdex`];
-		} else if (this.formatType === 'metronome') {
-			table = table[`gen${dex.gen}metronome`];
-		} else if (this.formatType === 'nfe') {
-			table = table[`gen${dex.gen}nfe`];
-		} else if (this.formatType === 'lc') {
-			table = table[`gen${dex.gen}lc`];
-		} else if (this.formatType?.startsWith('ssdlc1')) {
-			if (this.formatType.includes('doubles')) {
-				table = table['gen8dlc1doubles'];
-			} else {
-				table = table['gen8dlc1'];
-			}
-		} else if (this.formatType?.startsWith('predlc')) {
-			if (this.formatType.includes('doubles')) {
-				table = table['gen9predlcdoubles'];
-			} else if (this.formatType.includes('natdex')) {
-				table = table['gen9predlcnatdex'];
-			} else {
-				table = table['gen9predlc'];
-			}
-		} else if (this.formatType?.startsWith('svdlc1')) {
-			if (this.formatType.includes('doubles')) {
-				table = table['gen9dlc1doubles'];
-			} else if (this.formatType.includes('natdex')) {
-				table = table['gen9dlc1natdex'];
-			} else {
-				table = table['gen9dlc1'];
-			}
-		} else if (this.formatType === 'stadium') {
-			table = table[`gen${dex.gen}stadium${dex.gen > 1 ? dex.gen : ''}`];
+		} else if (this.formatType) {
+			table = table[this.getTableKey()];
 		}
 
 		if (!table.tierSet) {
@@ -1706,42 +1610,9 @@ class BattleItemSearch extends BattleTypedSearch<'item'> {
 	}
 	getDefaultResults(): SearchRow[] {
 		let table = BattleTeambuilderTable;
-		if (this.formatType?.startsWith('bdsp')) {
-			table = table['gen8bdsp'];
-		} else if (this.formatType === 'bw1') {
-			table = table['gen5bw1'];
-		} else if (this.formatType === 'rs') {
-			table = table['gen3rs'];
-		} else if (this.formatType === 'frlg') {
-			table = table['gen3frlg'];
-		} else if (this.formatType === 'natdex') {
-			table = table[`gen${this.dex.gen}natdex`];
-		} else if (this.formatType?.endsWith('doubles')) { // no natdex/bdsp doubles support
-			table = table[`gen${this.dex.gen}doubles`];
-		} else if (this.formatType === 'metronome') {
-			table = table[`gen${this.dex.gen}metronome`];
-		} else if (this.formatType === 'champions') {
-			table = table[`champions`];
-		} else if (this.formatType === 'natdexchampions') {
-			table = table[`natdexchampions`];
-		} else if (this.formatType === 'hellskitchen') {
-			table = table[`gen9hellskitchen`];
-		} else if (this.formatType === 'plasticpyrite') {
-			table = table[`gen9plasticpyrite`];
-		} else if (this.formatType === 'puffypink') {
-			table = table[`gen3puffypink`];
-		} else if (this.formatType === 'altermons') {
-			table = table[`gen9altermons`];
-		} else if (this.formatType === 'ironfist') {
-			table = table[`gen9ironfist`];
-		} else if (this.formatType === 'typeshift') {
-			table = table[`gen9typeshift`];
-		} else if (this.formatType === 'ptest') {
-			table = table[`gen9ptest`];
-		} else if (this.formatType === 'wordmons') {
-			table = table[`gen9wordmons`];
-		} else if (this.formatType === 'buildmons') {
-			table = table[`gen9buildmons`];
+		const formatTable = table[this.getTableKey()];
+		if (formatTable?.itemSet || formatTable?.items) {
+			table = formatTable;
 		} else if (this.dex.gen < 9) {
 			table = table[`gen${this.dex.gen}`];
 		}
@@ -2131,28 +2002,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		let sketchMoves: string[] = [];
 		let sketch = false;
 		let gen = `${dex.gen}`;
-		let lsetTable = BattleTeambuilderTable;
-		if (this.formatType?.startsWith('bdsp')) lsetTable = lsetTable['gen8bdsp'];
-		if (this.formatType === 'letsgo') lsetTable = lsetTable['gen7letsgo'];
-		if (this.formatType === 'bw1') lsetTable = lsetTable['gen5bw1'];
-		if (this.formatType === 'rs') lsetTable = lsetTable['gen3rs'];
-		if (this.formatType === 'frlg') lsetTable = lsetTable['gen3frlg'];
-		if (this.formatType === 'champions') lsetTable = lsetTable['champions'];
-		if (this.formatType === 'natdexchampions') lsetTable = lsetTable['natdexchampions'];
-		
-		if (this.formatType === 'hellskitchen') lsetTable = lsetTable['gen9hellskitchen'];
-		if (this.formatType === 'plasticpyrite') lsetTable = lsetTable['gen9plasticpyrite'];
-		if (this.formatType === 'puffypink') lsetTable = lsetTable['gen3puffypink'];
-		if (this.formatType === 'altermons') lsetTable = lsetTable['gen9altermons'];
-		if (this.formatType === 'ironfist') lsetTable = lsetTable['gen9ironfist'];
-		if (this.formatType === 'typeshift') lsetTable = lsetTable['gen9typeshift'];
-		if (this.formatType === 'ptest') lsetTable = lsetTable['gen9ptest'];
-		if (this.formatType === 'wordmons') lsetTable = lsetTable['gen9wordmons'];
-		if (this.formatType === 'buildmons') lsetTable = lsetTable['gen9buildmons'];
-
-		if (this.formatType?.startsWith('ssdlc1')) lsetTable = lsetTable['gen8dlc1'];
-		if (this.formatType?.startsWith('predlc')) lsetTable = lsetTable['gen9predlc'];
-		if (this.formatType?.startsWith('svdlc1')) lsetTable = lsetTable['gen9dlc1'];
+		const lsetTable = this.getLearnsetTable();
 		while (learnsetid) {
 			let learnset = lsetTable.learnsets[learnsetid];
 			let isNatDex = this.formatType?.includes('natdex') || this.formatType?.includes("hellskitchen") || this.formatType?.includes("plasticpyrite") || this.formatType?.includes("altermons") || this.formatType?.includes("ironfist") || this.formatType?.includes("ptest") || this.formatType?.includes("typeshift");
