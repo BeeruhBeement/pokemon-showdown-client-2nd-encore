@@ -1642,10 +1642,13 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		for (const id in modData.Pokedex) {
 			const modEntry = modDex.species.get(id);
 			const parentEntry = parentDex.species.get(id);
+			const isExistingSpeciesCustomSprites = (mod === 'gen9altermons' || mod === 'gen9hellskitchen') &&
+				modData.Pokedex[id].isNonstandard === 'Modded';
 			for (const key of overrideSpeciesKeys) {
-				if (JSON.stringify(modEntry[key]) !== JSON.stringify(parentEntry[key])) {
+				const modValue = key === 'isNonstandard' && isExistingSpeciesCustomSprites ? 'Modded' : modEntry[key];
+				if (JSON.stringify(modValue) !== JSON.stringify(parentEntry[key])) {
 					if (!overrideSpeciesData[id]) overrideSpeciesData[id] = {};
-					overrideSpeciesData[id][key] = modEntry[key];
+					overrideSpeciesData[id][key] = modValue;
 				}
 			}
 		}
