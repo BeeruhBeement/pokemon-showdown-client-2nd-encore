@@ -1004,10 +1004,11 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		const species = this.dex.species.get(speciesid);
 		if (!species.exists) return '' as ID;
 
-		let baseLearnsetid = toID(species.baseSpecies);
 		if (typeof species.battleOnly === 'string' && species.battleOnly !== species.baseSpecies) {
-			baseLearnsetid = toID(species.battleOnly);
+			const battleOnlyLearnsetid = toID(species.battleOnly);
+			if (battleOnlyLearnsetid in table.learnsets) return battleOnlyLearnsetid;
 		}
+		const baseLearnsetid = toID(species.baseSpecies);
 		if (baseLearnsetid in table.learnsets) return baseLearnsetid;
 		return '' as ID;
 	}
