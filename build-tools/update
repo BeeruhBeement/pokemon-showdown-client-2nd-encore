@@ -209,7 +209,7 @@ function getCachebuster(url, sourceDir) {
 		} catch {}
 	}
 
-	const isMinidex = filename?.endsWith('/pokedex-mini.js') || filename?.endsWith('/pokedex-mini-bw.js');
+	const isMinidex = filename?.endsWith('/pokedex-mini.js') || filename?.endsWith('/pokedex-mini-bw.js') || filename?.endsWith('/mod-sprites.js');
 	if (process.argv[2] === 'full' && !isMinidex) {
 		console.error(`WARNING: Could not cachebust ${url} in ${sourceDir}; using random fallback.`);
 		process.exitCode = 2;
