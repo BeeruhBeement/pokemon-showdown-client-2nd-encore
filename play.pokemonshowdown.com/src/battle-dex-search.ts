@@ -2016,7 +2016,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		const lsetTable = this.getLearnsetTable();
 		while (learnsetid) {
 			let learnset = lsetTable.learnsets[learnsetid];
-			let isNatDex = this.formatType?.includes('natdex') || this.formatType?.includes("hellskitchen") || this.formatType?.includes("plasticpyrite") || this.formatType?.includes("altermons") || this.formatType?.includes("ironfist") || this.formatType?.includes("ptest") || this.formatType?.includes("typeshift");
+			let isNatDex = this.formatType?.includes('natdex') || this.formatType?.includes("hellskitchen") || this.formatType?.includes("plasticpyrite") || this.formatType?.includes("altermons") || this.formatType?.includes("ironfist") || this.formatType?.includes("ptest") || this.formatType?.includes("typeshift") || this.formatType?.includes("buildmons");
 			if (learnset) {
 				for (let moveid in learnset) {
 					let learnsetEntry = learnset[moveid];

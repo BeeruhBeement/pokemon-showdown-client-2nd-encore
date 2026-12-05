@@ -460,12 +460,14 @@ License: GPLv2
 	background: #99BBFF url(../fx/weather-raindance.jpg) no-repeat scroll left top;
 	color: #0044BB;
 }
-.sandstormweather {
+.sandstormweather,
+.aridwastelandweather {
 	background: #E6E0AC url(../fx/weather-sandstorm.png) no-repeat scroll left top;
 	color: #554433;
 }
 .snowscapeweather,
-.hailweather {
+.hailweather,
+.hyperboreanstormweather {
 	background: #AADDEE url(../fx/weather-hail.png) no-repeat scroll left top;
 	color: #114455;
 }

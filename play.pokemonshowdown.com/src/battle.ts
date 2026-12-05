@@ -1479,7 +1479,9 @@ export class Battle {
 			return;
 		}
 		if (weather) {
-			let isExtremeWeather = (weather === 'deltastream' || weather === 'desolateland' || weather === 'primordialsea');
+			let isExtremeWeather = (weather === 'deltastream' || weather === 'desolateland' || weather === 'primordialsea' ||
+				weather === 'aridwasteland' || weather === 'hyperboreanstorm'
+			);
 			if (poke) {
 				if (ability) {
 					this.activateAbility(poke, ability.name);
