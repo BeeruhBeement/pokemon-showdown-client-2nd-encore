@@ -895,7 +895,10 @@ export const Dex = new class implements ModdedDex {
 
 		const dexObj = typeof activeDex === 'string' ? Dex.mod(modid) : activeDex;
 		const data = species === 'species' ? (dexObj?.species.get(id) as any) : (dexObj?.items.get(id) as any);
-		return data?.isNonstandard === 'Modded' && (species !== 'item' || data.spritenum === -1) ? modid : null;
+		const hasCustomIcon = species === 'species' && typeof ModSprites !== 'undefined' &&
+			ModSprites[id]?.[modid]?.includes('icons');
+		return hasCustomIcon || (data?.isNonstandard === 'Modded' && (species !== 'item' || data.spritenum === -1)) ?
+			modid : null;
 	}
 
 	loadTextData(lang = this.text.getLanguage()): Promise<void> {
